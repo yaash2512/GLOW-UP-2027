@@ -1,60 +1,71 @@
+const sections = [
+  ["week", "📅 Weekly plan", "Write one line for each day in your notes.", "#c9b3ff"],
+  ["fitness", "💪 Fitness coach", "Add your workouts.", "#a8e6cf"],
+  ["chef", "🍲 Chef coach", "Plan meals and shopping.", "#f7b8d4"],
+  ["study", "📚 Study coach", "Add what you want to learn.", "#c0c0d0"],
+  ["skin", "🧴 Skincare coach", "List your morning and night routine.", "#f7b8d4"],
+  ["care", "🌷 Self-care coach", "Add small kind things to do for yourself.", "#c9b3ff"],
+  ["period", "🌙 Period and wellbeing", "Write dates and how you feel in your notes.", "#c0c0d0"],
+  ["money", "💰 Money and motivation", "Add savings goals and bills.", "#a8e6cf"]
+];
+const $ = id => document.getElementById(id);
+let data = {};
+try { data = JSON.parse(localStorage.getItem("glow")) || {}; } catch (e) {}
+let current;
 
-function showPage(page) {
-    document.querySelectorAll(".page").forEach(section => {
-        section.hidden = true;
-    });
-
-    document.getElementById(page).hidden = false;
+function save() {
+  try { localStorage.setItem("glow", JSON.stringify(data)); } catch (e) {}
 }
 
-const days = [
-    "Monday", "Tuesday", "Wednesday",
-    "Thursday", "Friday", "Saturday", "Sunday"
-];
+function show(id) {
+  current = id;
+  $("home").hidden = !!id;
+  $("page").hidden = !id;
+  if (!id) return;
+  const [, title, hint] = sections.find(s => s[0] === id);
+  $("pageTitle").textContent = title;
+  $("hint").textContent = hint;
+  data[id] = data[id] || { tasks: [], notes: "" };
+  $("notes").value = data[id].notes;
+  drawTasks();
+}
 
-const weeklyDays = document.getElementById("weeklyDays");
+function drawTasks() {
+  $("list").innerHTML = "";
+  data[current].tasks.forEach((task, i) => {
+    const li = document.createElement("li");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = task.done;
+    box.onchange = () => { task.done = box.checked; save(); };
+    const text = document.createElement("span");
+    text.textContent = task.text;
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.onclick = () => { data[current].tasks.splice(i, 1); save(); drawTasks(); };
+    li.append(box, text, del);
+    $("list").append(li);
+  });
+}
 
-days.forEach(day => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const title = document.createElement("h3");
-    title.textContent = "🌸 " + day;
-
-    const textarea = document.createElement("textarea");
-    textarea.placeholder = "Write your plans for " + day;
-
-    card.appendChild(title);
-    card.appendChild(textarea);
-    weeklyDays.appendChild(card);
+sections.forEach(([id, title, , color]) => {
+  const b = document.createElement("button");
+  b.textContent = title;
+  b.style.borderLeftColor = color;
+  b.onclick = () => show(id);
+  $("menu").append(b);
 });
 
-function addTask(type) {
-    const input = document.getElementById(type + "Input");
-    const list = document.getElementById(type + "Tasks");
+$("back").onclick = () => show();
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const text = $("input").value.trim();
+  if (!text) return;
+  data[current].tasks.push({ text, done: false });
+  $("input").value = "";
+  save();
+  drawTasks();
+};
+$("notes").oninput = () => { data[current].notes = $("notes").value; save(); };
 
-    if (input.value.trim() === "") {
-        alert("Please enter a task!");
-        return;
-    }
-
-    const task = document.createElement("p");
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-
-    const text = document.createElement("span");
-    text.textContent = " " + input.value;
-
-    checkbox.addEventListener("change", function() {
-        text.style.textDecoration = checkbox.checked
-            ? "line-through"
-            : "none";
-    });
-
-    task.appendChild(checkbox);
-    task.appendChild(text);
-
-    list.appendChild(task);
-    input.value = "";
-}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
