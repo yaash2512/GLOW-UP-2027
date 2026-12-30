@@ -1,0 +1,110 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff5f8;
+    color: #663d50;
+}
+
+header {
+    background: #f7c5d8;
+    text-align: center;
+    padding: 20px;
+}
+
+header h1 {
+    color: #873d5c;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 220px;
+    background: #fce1eb;
+    padding: 20px;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: none;
+    border-radius: 12px;
+    background: white;
+    color: #81445d;
+    cursor: pointer;
+}
+
+.sidebar button:hover {
+    background: #f5b6ce;
+}
+
+main {
+    flex: 1;
+    padding: 30px;
+}
+
+.page[hidden] {
+    display: none;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 18px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px #eacbd7;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #efcada;
+    border-radius: 10px;
+}
+
+button {
+    background: #d979a1;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+textarea {
+    min-height: 100px;
+}
+
+#weeklyDays .card {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 650px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+    }
+
+    .sidebar button {
+        min-width: 120px;
+    }
+
+    main {
+        padding: 15px;
+    }
+}
